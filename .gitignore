@@ -1,0 +1,4 @@
+out/
+logs/
+sources.txt
+lib/*.jar

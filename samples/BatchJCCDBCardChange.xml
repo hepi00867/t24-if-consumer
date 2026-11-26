@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<BatchJCCDBCardChange xmlns="http://www.temenos.com/T24/event/CYJCCCardIF/BatchJCCDBCardChange">
+  <ns0:JCCDBCardChange xmlns:ns0="http://www.temenos.com/T24/event/CYJCCCardIF/JCCDBCardChange">
+    <ns0:eventCommon>
+      <ns1:application xmlns:ns1="http://www.temenos.com/T24/event/Common/EventCommon">application-1</ns1:application>
+      <ns2:companyId xmlns:ns2="http://www.temenos.com/T24/event/Common/EventCommon">companyId-1</ns2:companyId>
+      <ns3:operator xmlns:ns3="http://www.temenos.com/T24/event/Common/EventCommon">operator-1</ns3:operator>
+      <ns4:today xmlns:ns4="http://www.temenos.com/T24/event/Common/EventCommon">2026-10-20</ns4:today>
+      <ns5:transactionStage xmlns:ns5="http://www.temenos.com/T24/event/Common/EventCommon">transactionStage-1</ns5:transactionStage>
+      <ns6:eventId xmlns:ns6="http://www.temenos.com/T24/event/Common/EventCommon">eventId-1</ns6:eventId>
+      <ns7:creationTime xmlns:ns7="http://www.temenos.com/T24/event/Common/EventCommon">2026-10-20T10:30:00.123+03:00</ns7:creationTime>
+      <ns8:customCommon xmlns:ns8="http://www.temenos.com/T24/event/Common/EventCommon" name="v1">customCommon-1</ns8:customCommon>
+      <ns9:customCommon xmlns:ns9="http://www.temenos.com/T24/event/Common/EventCommon" name="v2">customCommon-2</ns9:customCommon>
+    </ns0:eventCommon>
+    <ns0:id>101.50</ns0:id>
+    <ns0:accountNumberList>
+      <ns0:accountNumber index="1">accountNumber-1</ns0:accountNumber>
+      <ns0:accountNumber index="2">accountNumber-2</ns0:accountNumber>
+    </ns0:accountNumberList>
+    <ns0:auditDateTime>101.50</ns0:auditDateTime>
+    <ns0:auditorCode>auditorCode-1</ns0:auditorCode>
+    <ns0:authoriser>authoriser-1</ns0:authoriser>
+    <ns0:baseCardNumber>4000123412341234</ns0:baseCardNumber>
+    <ns0:baseSupplementary>baseSupplementary-1</ns0:baseSupplementary>
+    <ns0:cardDailyLimit>4000123412341234</ns0:cardDailyLimit>
+    <ns0:cardStatus>cardStatus-1</ns0:cardStatus>
+    <ns0:coCode>coCode-1</ns0:coCode>
+    <ns0:companyEmbossingName>companyEmbossingName-1</ns0:companyEmbossingName>
+    <ns0:currNo>101.50</ns0:currNo>
+    <ns0:currency>currency-1</ns0:currency>
+    <ns0:custStatus>custStatus-1</ns0:custStatus>
+    <ns0:customerEmbossingName>customerEmbossingName-1</ns0:customerEmbossingName>
+    <ns0:customerId>101.50</ns0:customerId>
+    <ns0:customerName>customerName-1</ns0:customerName>
+    <ns0:dao>101.50</ns0:dao>
+    <ns0:dateTimeList>
+      <ns0:dateTime index="1">101.50</ns0:dateTime>
+      <ns0:dateTime index="2">102.50</ns0:dateTime>
+    </ns0:dateTimeList>
+    <ns0:deptCode>deptCode-1</ns0:deptCode>
+    <ns0:employerAcct>101.50</ns0:employerAcct>
+    <ns0:employerCode>employerCode-1</ns0:employerCode>
+    <ns0:expiryDate>2026-10-20</ns0:expiryDate>
+    <ns0:fileName>fileName-1</ns0:fileName>
+    <ns0:inputterList>
+      <ns0:inputter index="1">inputter-1</ns0:inputter>
+      <ns0:inputter index="2">inputter-2</ns0:inputter>
+    </ns0:inputterList>
+    <ns0:issueDate>2026-10-20</ns0:issueDate>
+    <ns0:legalId>legalId-1</ns0:legalId>
+    <ns0:product>product-1</ns0:product>
+    <ns0:productCode>productCode-1</ns0:productCode>
+    <ns0:recordStatus>recordStatus-1</ns0:recordStatus>
+    <ns0:riskLevel>riskLevel-1</ns0:riskLevel>
+    <ns0:suppCardNumberList>
+      <ns0:suppCardNumber index="1">4000123412341234</ns0:suppCardNumber>
+      <ns0:suppCardNumber index="2">4000123412341234</ns0:suppCardNumber>
+    </ns0:suppCardNumberList>
+    <ns0:suppCustomerId>101.50</ns0:suppCustomerId>
+    <ns0:suppCustomerName>suppCustomerName-1</ns0:suppCustomerName>
+    <ns0:suppLegalId>101.50</ns0:suppLegalId>
+  </ns0:JCCDBCardChange>
+  <ns0:JCCDBCardChange xmlns:ns0="http://www.temenos.com/T24/event/CYJCCCardIF/JCCDBCardChange">
+    <ns0:eventCommon>
+      <ns1:application xmlns:ns1="http://www.temenos.com/T24/event/Common/EventCommon">application-1</ns1:application>
+      <ns2:companyId xmlns:ns2="http://www.temenos.com/T24/event/Common/EventCommon">companyId-1</ns2:companyId>
+      <ns3:operator xmlns:ns3="http://www.temenos.com/T24/event/Common/EventCommon">operator-1</ns3:operator>
+      <ns4:today xmlns:ns4="http://www.temenos.com/T24/event/Common/EventCommon">2026-10-20</ns4:today>
+      <ns5:transactionStage xmlns:ns5="http://www.temenos.com/T24/event/Common/EventCommon">transactionStage-1</ns5:transactionStage>
+      <ns6:eventId xmlns:ns6="http://www.temenos.com/T24/event/Common/EventCommon">eventId-1</ns6:eventId>
+      <ns7:creationTime xmlns:ns7="http://www.temenos.com/T24/event/Common/EventCommon">2026-10-20T10:30:00.123+03:00</ns7:creationTime>
+      <ns8:customCommon xmlns:ns8="http://www.temenos.com/T24/event/Common/EventCommon" name="v1">customCommon-1</ns8:customCommon>
+      <ns9:customCommon xmlns:ns9="http://www.temenos.com/T24/event/Common/EventCommon" name="v2">customCommon-2</ns9:customCommon>
+    </ns0:eventCommon>
+    <ns0:id>101.50</ns0:id>
+    <ns0:accountNumberList>
+      <ns0:accountNumber index="1">accountNumber-1</ns0:accountNumber>
+      <ns0:accountNumber index="2">accountNumber-2</ns0:accountNumber>
+    </ns0:accountNumberList>
+    <ns0:auditDateTime>101.50</ns0:auditDateTime>
+    <ns0:auditorCode>auditorCode-1</ns0:auditorCode>
+    <ns0:authoriser>authoriser-1</ns0:authoriser>
+    <ns0:baseCardNumber>4000123412341234</ns0:baseCardNumber>
+    <ns0:baseSupplementary>baseSupplementary-1</ns0:baseSupplementary>
+    <ns0:cardDailyLimit>4000123412341234</ns0:cardDailyLimit>
+    <ns0:cardStatus>cardStatus-1</ns0:cardStatus>
+    <ns0:coCode>coCode-1</ns0:coCode>
+    <ns0:companyEmbossingName>companyEmbossingName-1</ns0:companyEmbossingName>
+    <ns0:currNo>101.50</ns0:currNo>
+    <ns0:currency>currency-1</ns0:currency>
+    <ns0:custStatus>custStatus-1</ns0:custStatus>
+    <ns0:customerEmbossingName>customerEmbossingName-1</ns0:customerEmbossingName>
+    <ns0:customerId>101.50</ns0:customerId>
+    <ns0:customerName>customerName-1</ns0:customerName>
+    <ns0:dao>101.50</ns0:dao>
+    <ns0:dateTimeList>
+      <ns0:dateTime index="1">101.50</ns0:dateTime>
+      <ns0:dateTime index="2">102.50</ns0:dateTime>
+    </ns0:dateTimeList>
+    <ns0:deptCode>deptCode-1</ns0:deptCode>
+    <ns0:employerAcct>101.50</ns0:employerAcct>
+    <ns0:employerCode>employerCode-1</ns0:employerCode>
+    <ns0:expiryDate>2026-10-20</ns0:expiryDate>
+    <ns0:fileName>fileName-1</ns0:fileName>
+    <ns0:inputterList>
+      <ns0:inputter index="1">inputter-1</ns0:inputter>
+      <ns0:inputter index="2">inputter-2</ns0:inputter>
+    </ns0:inputterList>
+    <ns0:issueDate>2026-10-20</ns0:issueDate>
+    <ns0:legalId>legalId-1</ns0:legalId>
+    <ns0:product>product-1</ns0:product>
+    <ns0:productCode>productCode-1</ns0:productCode>
+    <ns0:recordStatus>recordStatus-1</ns0:recordStatus>
+    <ns0:riskLevel>riskLevel-1</ns0:riskLevel>
+    <ns0:suppCardNumberList>
+      <ns0:suppCardNumber index="1">4000123412341234</ns0:suppCardNumber>
+      <ns0:suppCardNumber index="2">4000123412341234</ns0:suppCardNumber>
+    </ns0:suppCardNumberList>
+    <ns0:suppCustomerId>101.50</ns0:suppCustomerId>
+    <ns0:suppCustomerName>suppCustomerName-1</ns0:suppCustomerName>
+    <ns0:suppLegalId>101.50</ns0:suppLegalId>
+  </ns0:JCCDBCardChange>
+</BatchJCCDBCardChange>

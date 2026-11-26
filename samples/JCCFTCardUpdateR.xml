@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ns0:JCCFTCardUpdateR xmlns:ns0="http://www.temenos.com/T24/event/CYJCCCardIF/JCCFTCardUpdateR">
+  <ns0:eventCommon>
+    <ns1:application xmlns:ns1="http://www.temenos.com/T24/event/Common/EventCommon">application-1</ns1:application>
+    <ns2:companyId xmlns:ns2="http://www.temenos.com/T24/event/Common/EventCommon">companyId-1</ns2:companyId>
+    <ns3:operator xmlns:ns3="http://www.temenos.com/T24/event/Common/EventCommon">operator-1</ns3:operator>
+    <ns4:today xmlns:ns4="http://www.temenos.com/T24/event/Common/EventCommon">2026-10-20</ns4:today>
+    <ns5:transactionStage xmlns:ns5="http://www.temenos.com/T24/event/Common/EventCommon">transactionStage-1</ns5:transactionStage>
+    <ns6:eventId xmlns:ns6="http://www.temenos.com/T24/event/Common/EventCommon">eventId-1</ns6:eventId>
+    <ns7:creationTime xmlns:ns7="http://www.temenos.com/T24/event/Common/EventCommon">2026-10-20T10:30:00.123+03:00</ns7:creationTime>
+    <ns8:customCommon xmlns:ns8="http://www.temenos.com/T24/event/Common/EventCommon" name="v1">customCommon-1</ns8:customCommon>
+    <ns9:customCommon xmlns:ns9="http://www.temenos.com/T24/event/Common/EventCommon" name="v2">customCommon-2</ns9:customCommon>
+  </ns0:eventCommon>
+  <ns0:id>id-1</ns0:id>
+  <ns0:cardNum>4000123412341234</ns0:cardNum>
+  <ns0:inputterList>
+    <ns0:inputter index="1">inputter-1</ns0:inputter>
+    <ns0:inputter index="2">inputter-2</ns0:inputter>
+  </ns0:inputterList>
+  <ns0:recordStatus>recordStatus-1</ns0:recordStatus>
+  <ns0:amountCredited>amountCredited-1</ns0:amountCredited>
+  <ns0:dateTimeList>
+    <ns0:dateTime index="1">101.50</ns0:dateTime>
+    <ns0:dateTime index="2">102.50</ns0:dateTime>
+  </ns0:dateTimeList>
+  <ns0:creditValueDate>2026-10-20</ns0:creditValueDate>
+  <ns0:cardProduct>cardProduct-1</ns0:cardProduct>
+  <ns0:debitAcctNo>debitAcctNo-1</ns0:debitAcctNo>
+  <ns0:creditAcctNo>creditAcctNo-1</ns0:creditAcctNo>
+  <ns0:currCode>currCode-1</ns0:currCode>
+</ns0:JCCFTCardUpdateR>

@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<ns0:JCCCustCardUpdate xmlns:ns0="http://www.temenos.com/T24/event/CYJCCCardIF/JCCCustCardUpdate">
+  <ns0:eventCommon>
+    <ns1:application xmlns:ns1="http://www.temenos.com/T24/event/Common/EventCommon">application-1</ns1:application>
+    <ns2:companyId xmlns:ns2="http://www.temenos.com/T24/event/Common/EventCommon">companyId-1</ns2:companyId>
+    <ns3:operator xmlns:ns3="http://www.temenos.com/T24/event/Common/EventCommon">operator-1</ns3:operator>
+    <ns4:today xmlns:ns4="http://www.temenos.com/T24/event/Common/EventCommon">2026-10-20</ns4:today>
+    <ns5:transactionStage xmlns:ns5="http://www.temenos.com/T24/event/Common/EventCommon">transactionStage-1</ns5:transactionStage>
+    <ns6:eventId xmlns:ns6="http://www.temenos.com/T24/event/Common/EventCommon">eventId-1</ns6:eventId>
+    <ns7:creationTime xmlns:ns7="http://www.temenos.com/T24/event/Common/EventCommon">2026-10-20T10:30:00.123+03:00</ns7:creationTime>
+    <ns8:customCommon xmlns:ns8="http://www.temenos.com/T24/event/Common/EventCommon" name="v1">customCommon-1</ns8:customCommon>
+    <ns9:customCommon xmlns:ns9="http://www.temenos.com/T24/event/Common/EventCommon" name="v2">customCommon-2</ns9:customCommon>
+  </ns0:eventCommon>
+  <ns0:id>id-1</ns0:id>
+  <ns0:nationality>nationality-1</ns0:nationality>
+  <ns0:residence>residence-1</ns0:residence>
+  <ns0:custLegalStat>101.50</ns0:custLegalStat>
+  <ns0:lIdDocSerie>lIdDocSerie-1</ns0:lIdDocSerie>
+  <ns0:legalIdGroup index="1">
+    <ns0:legalId>legalId-1</ns0:legalId>
+  </ns0:legalIdGroup>
+  <ns0:legalIdGroup index="2">
+    <ns0:legalId>legalId-1</ns0:legalId>
+  </ns0:legalIdGroup>
+  <ns0:streetList>
+    <ns0:street language="EN">street-1</ns0:street>
+    <ns0:street language="EN">street-2</ns0:street>
+  </ns0:streetList>
+  <ns0:addressList>
+    <ns0:address language="EN" index="1">address-1</ns0:address>
+    <ns0:address language="EN" index="2">address-2</ns0:address>
+  </ns0:addressList>
+  <ns0:countryList>
+    <ns0:country language="EN">country-1</ns0:country>
+    <ns0:country language="EN">country-2</ns0:country>
+  </ns0:countryList>
+  <ns0:postCodeList>
+    <ns0:postCode language="EN">postCode-1</ns0:postCode>
+    <ns0:postCode language="EN">postCode-2</ns0:postCode>
+  </ns0:postCodeList>
+  <ns0:phone1Group index="1">
+    <ns0:phone1>phone1-1</ns0:phone1>
+  </ns0:phone1Group>
+  <ns0:phone1Group index="2">
+    <ns0:phone1>phone1-1</ns0:phone1>
+  </ns0:phone1Group>
+  <ns0:custOffPhoneGroup index="1">
+    <ns0:custOffPhoneSubGroup index="1">
+      <ns0:custOffPhone>101.50</ns0:custOffPhone>
+    </ns0:custOffPhoneSubGroup>
+    <ns0:custOffPhoneSubGroup index="2">
+      <ns0:custOffPhone>101.50</ns0:custOffPhone>
+    </ns0:custOffPhoneSubGroup>
+  </ns0:custOffPhoneGroup>
+  <ns0:custOffPhoneGroup index="2">
+    <ns0:custOffPhoneSubGroup index="1">
+      <ns0:custOffPhone>101.50</ns0:custOffPhone>
+    </ns0:custOffPhoneSubGroup>
+    <ns0:custOffPhoneSubGroup index="2">
+      <ns0:custOffPhone>101.50</ns0:custOffPhone>
+    </ns0:custOffPhoneSubGroup>
+  </ns0:custOffPhoneGroup>
+  <ns0:resStreetList>
+    <ns0:resStreet index="1">resStreet-1</ns0:resStreet>
+    <ns0:resStreet index="2">resStreet-2</ns0:resStreet>
+  </ns0:resStreetList>
+  <ns0:resTown>resTown-1</ns0:resTown>
+  <ns0:countryRes>countryRes-1</ns0:countryRes>
+  <ns0:postCodeRes>postCodeRes-1</ns0:postCodeRes>
+  <ns0:custResPhoneGroup index="1">
+    <ns0:custResPhoneSubGroup index="1">
+      <ns0:custResPhone>101.50</ns0:custResPhone>
+    </ns0:custResPhoneSubGroup>
+    <ns0:custResPhoneSubGroup index="2">
+      <ns0:custResPhone>101.50</ns0:custResPhone>
+    </ns0:custResPhoneSubGroup>
+  </ns0:custResPhoneGroup>
+  <ns0:custResPhoneGroup index="2">
+    <ns0:custResPhoneSubGroup index="1">
+      <ns0:custResPhone>101.50</ns0:custResPhone>
+    </ns0:custResPhoneSubGroup>
+    <ns0:custResPhoneSubGroup index="2">
+      <ns0:custResPhone>101.50</ns0:custResPhone>
+    </ns0:custResPhoneSubGroup>
+  </ns0:custResPhoneGroup>
+  <ns0:custMobileAddGroup index="1">
+    <ns0:custMobileAddSubGroup index="1">
+      <ns0:custMobileAdd>custMobileAdd-1</ns0:custMobileAdd>
+    </ns0:custMobileAddSubGroup>
+    <ns0:custMobileAddSubGroup index="2">
+      <ns0:custMobileAdd>custMobileAdd-1</ns0:custMobileAdd>
+    </ns0:custMobileAddSubGroup>
+  </ns0:custMobileAddGroup>
+  <ns0:custMobileAddGroup index="2">
+    <ns0:custMobileAddSubGroup index="1">
+      <ns0:custMobileAdd>custMobileAdd-1</ns0:custMobileAdd>
+    </ns0:custMobileAddSubGroup>
+    <ns0:custMobileAddSubGroup index="2">
+      <ns0:custMobileAdd>custMobileAdd-1</ns0:custMobileAdd>
+    </ns0:custMobileAddSubGroup>
+  </ns0:custMobileAddGroup>
+  <ns0:sector>101.50</ns0:sector>
+  <ns0:accountOfficer>accountOfficer-1</ns0:accountOfficer>
+</ns0:JCCCustCardUpdate>
