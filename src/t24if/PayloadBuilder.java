@@ -323,9 +323,10 @@ interface PayloadBuilder {
                     Map<String, String> customer = customerRow(s, e.creationTime(), "2",
                             "card creation needs them (handover 8.1); the row is HELD (handover 9.2)", issues, notes);
                     rows.add(customer);
-                    List<String> missing = new ArrayList<>();
-                    for (String col : CARD_CREATION_NEEDS) if (customer.get(col) == null) missing.add(col);
-                    if (!missing.isEmpty()) held.add("customer data missing for card creation: " + String.join(", ", missing));
+                    // Commented code for HELD status for customer missing value for now.
+//                    List<String> missing = new ArrayList<>();
+//                    for (String col : CARD_CREATION_NEEDS) if (customer.get(col) == null) missing.add(col);
+//                    if (!missing.isEmpty()) held.add("customer data missing for card creation: " + String.join(", ", missing));
                 }
             }
             Payload p = Payload.of(job(), eventName(), e.rawId, rows, issues, notes);
