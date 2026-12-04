@@ -40,7 +40,18 @@ final class Config {
     }
 
     int getInt(String key, int def) {
-        return Integer.parseInt(get(key, String.valueOf(def)));
+        String v = get(key, String.valueOf(def));
+        try {
+            return Integer.parseInt(v);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Setting " + key + " must be a whole number, not '" + v + "'");
+        }
+    }
+
+    /** Sets a value in memory only (unit tests: AdapterTest). An environment variable for the key still wins, as for the file. */
+    Config set(String key, String value) {
+        p.setProperty(key, value);
+        return this;
     }
 
     boolean getBool(String key, boolean def) {

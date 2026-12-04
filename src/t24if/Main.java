@@ -7,7 +7,9 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -18,8 +20,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *   browse    copy messages from the queue into T24_EVENT_RAW WITHOUT removing them (safe first test, repeatable)
  *   receive   stage 1 only: MQ -> T24_EVENT_RAW (messages are removed from the queue after the DB commit)
  *   process   stage 2 only: T24_EVENT_RAW -> typed tables
- *   all       receive + process together (normal production mode)
- *   parse f.xml...   map XML file(s) offline and print the rows (no DB, no MQ)
+ *   all       receive + process together (normal production mode), + the adapter when adapter.enabled=true
+ *   route-dryrun [save] [last N | id ...]   show what routing does with stored messages, each payload as indented JSON
+ *             (read-only). With "save": also insert the rows that would be queued into T24_OUTBOX as PENDING (D22)
+ *   PARKED (D15, not in the handover; docs/routing/decisions.md): routes. dbcheck and route-dryrun list the routes too
+ *   adapter   stage 3 only: T24_OUTBOX -> middleware listeners (handover 9.3). Runs only when adapter.enabled=true;
+ *             'all' includes it then too. For a window of its own: set T24IF_ADAPTER_ENABLED=true in that window only
+ *   outbox-retry id ...   replay FAILED outbox rows: back to PENDING with ATTEMPTS = 0 (handover 9.4)
+ *   stub-webhook [port=8099] [codes=200] [delay=0] [errors=0]   a local stand-in listener for adapter tests (9.7 step 3)
+ *   parse f.xml...   map XML file(s) offline and print the rows and the payload preview per job (no DB, no MQ)
  *   selftest  run built-in offline tests against samples/
  */
 public final class Main {
@@ -27,7 +36,7 @@ public final class Main {
         if (args.length == 0) { usage(); System.exit(2); }
         String mode = args[0].toLowerCase();
         String cfgFile = System.getProperty("config", "config/consumer.properties");
-        boolean offline = mode.equals("parse") || mode.equals("selftest");
+        boolean offline = mode.equals("parse") || mode.equals("selftest") || mode.equals("stub-webhook");
         Config cfg = (offline && !new File(cfgFile).exists()) ? Config.empty() : Config.load(cfgFile);
         Log.init(cfg);
         EventMapper.setTargetZone(cfg.get("timestamps.zone", null));
@@ -39,9 +48,14 @@ public final class Main {
                 case "dbcheck":  checkDb(cfg, mapping); break;
                 case "check":    check(cfg, mapping); break;
                 case "browse":   browse(cfg); break;
-                case "receive":  runWorkers(cfg, mapping, true, false); break;
-                case "process":  runWorkers(cfg, mapping, false, true); break;
-                case "all":      runWorkers(cfg, mapping, true, true); break;
+                case "receive":  runWorkers(cfg, mapping, true, false, false); break;
+                case "process":  runWorkers(cfg, mapping, false, true, false); break;
+                case "all":      runWorkers(cfg, mapping, true, true, adapterEnabled(cfg, false)); break;
+                case "adapter":  adaptor(cfg, mapping, false, false, true); break;
+                case "outbox-retry": Adapter.retry(cfg, args); break;
+                case "stub-webhook": StubWebhook.run(args); break;
+                case "route-dryrun": Router.dryRun(cfg, mapping, args); break;
+                // OUTSIDE CONTRACT (O14, docs/adapter/adapter.md section 3): case "adapter-check": Adapter.check(cfg); break;
                 default: usage(); System.exit(2);
             }
         } catch (Exception e) {
@@ -50,8 +64,33 @@ public final class Main {
         }
     }
 
+    private static void adaptor(Config cfg, Mapping mapping, boolean receive, boolean process, boolean adapter) throws Exception {
+        try {
+            adapterEnabled(cfg, true);
+        } catch (IllegalStateException off) {   // a setting, not a failure: one line, no stack trace
+            Log.L.severe(off.getMessage());
+            System.exit(2);
+        }
+        runWorkers(cfg, mapping, receive, process, adapter);
+    }
+
     private static void usage() {
-        System.err.println("usage: run.bat <dbcheck|check|browse|receive|process|all|parse file.xml...|selftest>");
+        System.err.println("usage: run.bat <dbcheck|check|browse|receive|process|all|adapter|route-dryrun [save] [last N | id ...]"
+                + "|outbox-retry id...|stub-webhook [port=8099] [codes=200] [delay=0] [errors=0]|parse file.xml...|selftest>");
+        // PARKED (D15): "|routes" after "all"
+    }
+
+    /**
+     * adapter.enabled (true / false) switches the adapter (handover 9.7). 'run.bat all' starts it only when true;
+     * 'run.bat adapter' refuses to start when false (required = true), so nothing is sent by mistake.
+     */
+    static boolean adapterEnabled(Config cfg, boolean required) {   // package-private: AdapterTest
+        boolean on = cfg.getBool("adapter.enabled", false);
+        if (!on && required)
+            throw new IllegalStateException("adapter.enabled=false: the adapter sends nothing. Set adapter.enabled=true in "
+                    + "config/consumer.properties, or for this cmd window only: set T24IF_ADAPTER_ENABLED=true");
+        if (!on) Log.L.info("Adapter off (adapter.enabled=false): T24_OUTBOX rows are not sent by this process");
+        return on;
     }
 
     // ------------------------------------------------------------------------------------------
@@ -70,15 +109,32 @@ public final class Main {
                 rs.next();
                 Log.L.info("DB OK: connected as " + rs.getString(1) + ", db_name=" + rs.getString(2) + ", service=" + rs.getString(3));
             }
+            boolean routing = cfg.getBool("routing.enabled", false);
             List<String> want = new ArrayList<>();
             want.add("T24_EVENT_RAW");
             mapping.byName.values().forEach(ev -> ev.all.forEach(t -> want.add(t.name)));
-            List<String> missing = new ArrayList<>(want);
+            boolean adapter = cfg.getBool("adapter.enabled", false);
+            if (routing || adapter) { want.add("T24_ROUTING"); want.add("T24_OUTBOX"); }
+            Set<String> tables = new HashSet<>();
             try (ResultSet rs = st.executeQuery("SELECT table_name FROM user_tables")) {
-                while (rs.next()) missing.remove(rs.getString(1));
+                while (rs.next()) tables.add(rs.getString(1));
             }
+            List<String> missing = new ArrayList<>();
+            for (String t : want) if (!tables.contains(t)) missing.add(t);
             if (missing.isEmpty()) Log.L.info("DB tables OK: all " + want.size() + " expected tables exist");
             else Log.L.warning("DB tables MISSING (" + missing.size() + "): " + missing + "  -> run the scripts in sql/");
+
+            if (tables.contains("T24_ROUTING") && tables.contains("T24_OUTBOX")) {
+                Router r = new Router(cfg, mapping);
+                try {
+                    r.load(c);
+                    Log.L.info("Routing (routing.enabled=" + routing + "): " + r.describe(true));
+                } finally {
+                    r.close();
+                }
+            } else if (!routing && !adapter) {
+                Log.L.info("Routing tables not created (sql/30_routing_outbox.sql); fine while routing.enabled=false and adapter.enabled=false");
+            }
         }
     }
 
@@ -88,7 +144,7 @@ public final class Main {
     }
 
     // ------------------------------------------------------------------------------------------
-    private static void runWorkers(Config cfg, Mapping mapping, boolean receive, boolean process) throws Exception {
+    private static void runWorkers(Config cfg, Mapping mapping, boolean receive, boolean process, boolean adapter) throws Exception {
         Db db = new Db(cfg);
         AtomicBoolean running = new AtomicBoolean(true);
         List<Thread> threads = new ArrayList<>();
@@ -103,7 +159,14 @@ public final class Main {
             for (int i = 1; i <= n; i++)
                 threads.add(new Thread(new Processor(cfg, db, mapping, running, i), "proc-" + i));
         }
-        if (threads.isEmpty()) throw new IllegalStateException("Nothing to run (check mq.queues / processor.enabled)");
+        if (adapter) {   // stage 3, handover 9.3
+            Adapter.Settings as = new Adapter.Settings(cfg);   // checks the adapter.* settings before anything starts
+            Webhook.Sender http = new Webhook.Http(as.connectTimeoutMs);
+            Adapter.Circuit circuit = new Adapter.Circuit(as.circuitFailures, as.circuitPauseMs, System::currentTimeMillis);
+            for (int i = 1; i <= as.threads; i++)
+                threads.add(new Thread(new Adapter(as, db, running, i, http, circuit), "adapt-" + i));
+        }
+        if (threads.isEmpty()) throw new IllegalStateException("Nothing to run (check mq.queues / processor.enabled / adapter.enabled)");
         Runtime.getRuntime().addShutdownHook(new Thread(() -> {
             Log.L.info("Shutdown requested - finishing current batches ...");
             running.set(false);

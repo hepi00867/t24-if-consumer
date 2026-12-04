@@ -29,21 +29,30 @@ final class TypedLoader {
 
     void load(long rawId, EventMapper.Result res) throws SQLException {
         Map<Mapping.Table, PreparedStatement> touched = new LinkedHashMap<>();
-        for (EventMapper.Row r : res.rows) {
-            PreparedStatement ps = stmts.get(r.table.name);
-            if (ps == null) { ps = c.prepareStatement(r.table.insertSql); stmts.put(r.table.name, ps); }
-            int i = 1;
-            ps.setLong(i++, rawId);
-            ps.setInt(i++, r.evtSeq);
-            if (!r.table.main) ps.setInt(i++, r.seq);
-            for (int k = 0; k < r.values.length; k++) bind(ps, i++, r.table.cols.get(k), r.values[k]);
-            ps.addBatch();
-            touched.put(r.table, ps);
+        try {
+            for (EventMapper.Row r : res.rows) {
+                PreparedStatement ps = stmts.get(r.table.name);
+                if (ps == null) { ps = c.prepareStatement(r.table.insertSql); stmts.put(r.table.name, ps); }
+                int i = 1;
+                ps.setLong(i++, rawId);
+                ps.setInt(i++, r.evtSeq);
+                if (!r.table.main) ps.setInt(i++, r.seq);
+                for (int k = 0; k < r.values.length; k++) bind(ps, i++, r.table.cols.get(k), r.values[k]);
+                ps.addBatch();
+                touched.put(r.table, ps);
+            }
+            for (Map.Entry<Mapping.Table, PreparedStatement> e : touched.entrySet())   // parents first (FK)
+                if (e.getKey().main) e.getValue().executeBatch();
+            for (Map.Entry<Mapping.Table, PreparedStatement> e : touched.entrySet())
+                if (!e.getKey().main) e.getValue().executeBatch();
+        } catch (SQLException | RuntimeException e) {
+            // The statements are kept for the next message. Rows of this failed message still queued on them (e.g. the
+            // child rows when the main insert failed) would be sent with the next message and fail it with ORA-02291,
+            // its parent being rolled back. Handover section 6: one message goes to ERROR, the others continue.
+            // Found by FunctionalTest.process_databaseRefusesOneMessage_noneOfItsRowsStay_andTheNextMessageLoadsNormally.
+            for (PreparedStatement ps : touched.values()) try { ps.clearBatch(); } catch (SQLException ignored) { }
+            throw e;
         }
-        for (Map.Entry<Mapping.Table, PreparedStatement> e : touched.entrySet())   // parents first (FK)
-            if (e.getKey().main) e.getValue().executeBatch();
-        for (Map.Entry<Mapping.Table, PreparedStatement> e : touched.entrySet())
-            if (!e.getKey().main) e.getValue().executeBatch();
     }
 
     private static void bind(PreparedStatement ps, int i, Mapping.Col col, Object v) throws SQLException {

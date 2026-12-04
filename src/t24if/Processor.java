@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -17,6 +18,8 @@ import java.util.logging.Level;
  * Several Processor threads/JVMs can run at once: rows are CLAIMED with a single UPDATE
  * (NEW -> PROCESSING, CLAIMED_BY = this worker), so two workers never take the same row.
  * Each raw message is loaded in its own transaction: all its typed rows + the status change commit together.
+ * With routing.enabled=true the same transaction also queues the events in T24_OUTBOX (see Router), so a message
+ * is loaded AND routed, or neither.
  * Rows left in PROCESSING by a crashed worker are released again after processor.stale.minutes.
  */
 final class Processor implements Runnable {
@@ -27,7 +30,7 @@ final class Processor implements Runnable {
       + "WHERE STATUS='NEW' AND RAW_ID IN (SELECT RAW_ID FROM (SELECT RAW_ID FROM T24_EVENT_RAW WHERE STATUS='NEW' "
       + "ORDER BY RAW_ID) WHERE ROWNUM <= ?)";
     private static final String FETCH =
-        "SELECT RAW_ID, ATTEMPTS, PAYLOAD FROM T24_EVENT_RAW WHERE STATUS='PROCESSING' AND CLAIMED_BY=? ORDER BY RAW_ID";
+        "SELECT RAW_ID, ATTEMPTS, PAYLOAD, QUEUE_NAME, RECEIVED_AT FROM T24_EVENT_RAW WHERE STATUS='PROCESSING' AND CLAIMED_BY=? ORDER BY RAW_ID";
     private static final String OK =
         "UPDATE T24_EVENT_RAW SET STATUS='PROCESSED', EVENT_TYPE=?, PROCESSED_AT=SYSTIMESTAMP, CLAIMED_BY=NULL, ERROR_MSG=NULL WHERE RAW_ID=?";
     private static final String ERR =
@@ -42,6 +45,7 @@ final class Processor implements Runnable {
     private final AtomicBoolean running;
     private final String worker;
     private final int batch, pollMs, staleMin;
+    private final boolean routing;
     private long lastRelease = 0;
 
     Processor(Config cfg, Db db, Mapping mapping, AtomicBoolean running, int n) {
@@ -50,6 +54,7 @@ final class Processor implements Runnable {
         this.batch = Math.max(1, cfg.getInt("processor.batch.size", 50));
         this.pollMs = cfg.getInt("processor.poll.ms", 1000);
         this.staleMin = cfg.getInt("processor.stale.minutes", 10);
+        this.routing = cfg.getBool("routing.enabled", true);
     }
 
     @Override public void run() {
@@ -57,15 +62,21 @@ final class Processor implements Runnable {
         while (running.get()) {
             Connection c = null;
             TypedLoader loader = null;
+            Router router = null;
             try {
                 c = db.open();
                 EventMapper mapper = new EventMapper(mapping);
                 loader = new TypedLoader(c, mapping);
-                Log.L.info("Processor ready: " + worker);
+                if (routing) {
+                    router = new Router(cfg, mapping);
+                    router.refreshIfDue(c);   // fails here (messages stay NEW) if the routing tables are missing
+                }
+                Log.L.info("Processor ready: " + worker + (routing ? " (routing ON)" : " (routing off)"));
                 backoff = 1000;
                 while (running.get()) {
                     releaseStale(c);
-                    int n = claimAndProcess(c, mapper, loader);
+                    if (router != null) router.refreshIfDue(c);
+                    int n = claimAndProcess(c, mapper, loader, router);
                     if (n == 0) sleep(pollMs);
                 }
             } catch (Exception e) {
@@ -75,6 +86,7 @@ final class Processor implements Runnable {
                 backoff = Math.min(backoff * 2, 60_000);
             } finally {
                 if (loader != null) loader.close();
+                if (router != null) router.close();
                 Db.rollbackQuietly(c);
                 Db.closeQuietly(c);
             }
@@ -82,7 +94,8 @@ final class Processor implements Runnable {
         Log.L.info("Processor stopped: " + worker);
     }
 
-    private int claimAndProcess(Connection c, EventMapper mapper, TypedLoader loader) throws SQLException {
+    /** One round of run(): claim up to processor.batch.size NEW rows, then load each in its own transaction. Package-private: FunctionalTest. */
+    int claimAndProcess(Connection c, EventMapper mapper, TypedLoader loader, Router router) throws SQLException {
         int claimed;
         try (PreparedStatement ps = c.prepareStatement(CLAIM)) {
             ps.setString(1, worker);
@@ -92,7 +105,7 @@ final class Processor implements Runnable {
         c.commit();
         if (claimed == 0) return 0;
 
-        class Item { long id; int attempts; String xml; }
+        class Item { long id; int attempts; String xml, queue; Timestamp receivedAt; }
         List<Item> items = new ArrayList<>();
         try (PreparedStatement ps = c.prepareStatement(FETCH)) {
             ps.setString(1, worker);
@@ -100,6 +113,7 @@ final class Processor implements Runnable {
                 while (rs.next()) {
                     Item it = new Item();
                     it.id = rs.getLong(1); it.attempts = rs.getInt(2); it.xml = rs.getString(3);
+                    it.queue = rs.getString(4); it.receivedAt = rs.getTimestamp(5);
                     items.add(it);
                 }
             }
@@ -109,6 +123,8 @@ final class Processor implements Runnable {
                 if (it.attempts > 1) loader.deleteExisting(it.id);       // retry after a manual reset: start clean
                 EventMapper.Result res = mapper.map(it.id, it.xml == null ? "" : it.xml);
                 loader.load(it.id, res);
+                // same transaction: an event already in T24_OUTBOX for a route (reprocess/reload) is not queued again
+                int queued = router == null ? 0 : router.route(c, it.id, it.queue, it.receivedAt, res);
                 try (PreparedStatement ps = c.prepareStatement(OK)) {
                     ps.setString(1, String.join(",", res.eventTypes));
                     ps.setLong(2, it.id);
@@ -116,7 +132,8 @@ final class Processor implements Runnable {
                 }
                 c.commit();
                 DONE.incrementAndGet();
-                Log.L.fine("Processed raw " + it.id + ": " + res.events + " event(s), " + res.rows.size() + " row(s)");
+                Log.L.fine("Processed raw " + it.id + ": " + res.events + " event(s), " + res.rows.size() + " row(s)"
+                        + (router == null ? "" : ", " + queued + " outbox row(s)"));
             } catch (Exception e) {
                 Db.rollbackQuietly(c);
                 if (e instanceof SQLException && !isValid(c)) throw (SQLException) e;   // DB gone: not this message's fault
@@ -137,7 +154,8 @@ final class Processor implements Runnable {
         return items.size();
     }
 
-    private void releaseStale(Connection c) throws SQLException {
+    /** PROCESSING rows older than processor.stale.minutes back to NEW, at most once a minute. Package-private: FunctionalTest. */
+    void releaseStale(Connection c) throws SQLException {
         long now = System.currentTimeMillis();
         if (now - lastRelease < 60_000) return;
         lastRelease = now;

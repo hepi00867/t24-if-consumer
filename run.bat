@@ -1,7 +1,9 @@
 @echo off
-REM Usage: run.bat <check|browse|receive|process|all|parse file.xml|selftest>
+REM Usage: run.bat <dbcheck|check|browse|receive|process|all|adapter|route-dryrun [save] [last N | id ...]|outbox-retry id ...
+REM                |stub-webhook [port=8099] [codes=200] [delay=0] [errors=0]|parse file.xml|selftest>
 REM Passwords are read from environment variables (set them in this cmd window first):
 REM    set T24IF_DB_PASSWORD=...        set T24IF_MQ_PASSWORD=...   (only if the channel needs MQ auth)
+REM    set T24IF_WEBHOOK_TOKEN=...      (only once a listener needs the shared-secret header, adapter.auth.header)
 setlocal enabledelayedexpansion
 cd /d "%~dp0"
 if not exist "out\t24if\Main.class" ( call build.bat || exit /b 1 )

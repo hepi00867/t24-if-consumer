@@ -36,6 +36,7 @@ final class EventMapper {
     static final class Result {
         final List<Row> rows = new ArrayList<>();
         final Set<String> eventTypes = new LinkedHashSet<>();
+        final List<String> eventNames = new ArrayList<>();   // event name per EVT_SEQ (index 0 = EVT_SEQ 1), used by the Router
         int events;
     }
 
@@ -93,6 +94,7 @@ final class EventMapper {
             evtSeq++;
             Mapping.Event def = mapping.byName.get(ev.getLocalName());
             res.eventTypes.add(def.name);
+            res.eventNames.add(def.name);
             res.events++;
             for (Mapping.Table t : def.all) {
                 if (t.main) {
@@ -128,6 +130,7 @@ final class EventMapper {
             if (!hit.isEmpty()) {
                 Element el = hit.get(0);
                 if ("attr".equals(c.source)) s = el.hasAttribute(c.attr) ? el.getAttribute(c.attr) : null;
+                else if ("pos".equals(c.source)) s = String.valueOf(position(el));
                 else s = el.getTextContent();
             }
             if (s != null) { s = s.trim(); if (s.isEmpty()) s = null; }
@@ -140,6 +143,19 @@ final class EventMapper {
             }
         }
         return v;
+    }
+
+    /**
+     * 1-based position of the element among its siblings of the same name: source="pos" in the mapping, generated for
+     * a repeating parent WITHOUT an index attribute (e.g. entrybalance of JCCCardAccounting), so a nested row keeps
+     * the link to its parent occurrence. T24 multi-value groups carry index="n" and use source="attr" instead.
+     */
+    static int position(Element el) {
+        int n = 1;
+        for (Node p = el.getPreviousSibling(); p != null; p = p.getPreviousSibling())
+            if (p instanceof Element && el.getLocalName().equals(p.getLocalName())
+                    && java.util.Objects.equals(el.getNamespaceURI(), p.getNamespaceURI())) n++;
+        return n;
     }
 
     static Object convert(Mapping.Col c, String s) throws MappingException {
