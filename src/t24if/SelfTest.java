@@ -117,8 +117,11 @@ final class SelfTest {
             List<Router.Decision> d = router.decide(null, 7, q, now, single, true, false);
             good &= check("enabled route queues, disabled route ignored",
                     d.size() == 1 && d.get(0).route.id == 1 && d.get(0).skip == null && JsonCheck.valid(d.get(0).payload));
-            good &= check("card request without customer data is HELD (handover 9.2)", Router.HELD.equals(d.get(0).status)
-                    && d.get(0).reason != null && d.get(0).reason.startsWith("HELD: "));
+            // D29 (7 Dec): HELD is off for card requests; the would-be HELD reason is kept with the PENDING row
+//            good &= check("card request without customer data is HELD (handover 9.2)", Router.HELD.equals(d.get(0).status)
+//                    && d.get(0).reason != null && d.get(0).reason.startsWith("HELD: "));
+            good &= check("card request without customer data is PENDING, HELD off (D29)", Router.PENDING.equals(d.get(0).status)
+                    && d.get(0).reason != null && d.get(0).reason.startsWith("PENDING (HELD off, D29): "));
             String key = Router.text(single.rows.get(0).values[colIndex(single.rows.get(0).table, "T24_ID")]);
             good &= check("business key = T24_ID", key != null && key.equals(d.get(0).businessKey));
 

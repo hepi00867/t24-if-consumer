@@ -31,8 +31,9 @@ import java.util.Objects;
  *
  * Outbox status (handover 9.2, built 1 Dec on your go-ahead; lifecycle in docs/event_cycle.md):
  *   - PENDING: ready to send (default).
- *   - HELD:    a card request without the customer data card creation needs, or without a customer event (§9.2
- *              "keep the row HELD and raise an alert"); a repayment in a currency other than EUR (§8.3, D27).
+ *   - HELD:    a repayment in a currency other than EUR (§8.3, D27); a JCCCardAccounting event without one clear
+ *              repayment entry, or a reversal (D28). A card request is NOT held since 7 Dec (D29): no CIF, no customer
+ *              event or missing customer data -> PENDING, the would-be HELD reason in LAST_ERROR.
  *              The reason goes to LAST_ERROR (D17); Router logs the alert.
  *   - SKIPPED: a customer event whose business content equals the latest earlier non-SKIPPED row of the CIF (D13).
  * Still open (docs/decision_pending.md): D4 (customer row without name / surname: today PENDING with an issue), D6
@@ -321,7 +322,7 @@ interface PayloadBuilder {
                     // already sent as a CUSTOMER_UPDATE would collide on (CIF, UPDATE_RAW) and the listener would drop
                     // this PROCESSOR_FLAG 2 row as a duplicate.
                     Map<String, String> customer = customerRow(s, e.creationTime(), "2",
-                            "card creation needs them (handover 8.1); the row is HELD (handover 9.2)", issues, notes);
+                            "card creation needs them (handover 8.1); sent PENDING, HELD is off (D29)", issues, notes);
                     rows.add(customer);
                     // Commented code for HELD status for customer missing value for now.
 //                    List<String> missing = new ArrayList<>();
@@ -330,7 +331,12 @@ interface PayloadBuilder {
                 }
             }
             Payload p = Payload.of(job(), eventName(), e.rawId, rows, issues, notes);
-            if (!held.isEmpty()) p.status(Router.HELD, "HELD: " + String.join("; ", held) + " (handover 9.2)");
+            // D29 (7 Dec 2026, your instruction): HELD is switched off for card requests. A row that would have been HELD
+            // is queued PENDING and sent; the HELD reason is still kept in LAST_ERROR (prefix "PENDING (HELD off): ") so
+            // these rows can be found in T24_OUTBOX and reported. Restore HELD: remove the "// " prefix of the HELD line
+            // and delete the PENDING line below it.
+//            if (!held.isEmpty()) p.status(Router.HELD, "HELD: " + String.join("; ", held) + " (handover 9.2)");
+            if (!held.isEmpty()) p.status(Router.PENDING, "PENDING (HELD off, D29): " + String.join("; ", held) + " (handover 9.2)");
             // D6 (open): nothing releases a HELD row automatically yet. By hand: V45 (delete it, then route-dryrun save).
             return p;
         }
@@ -499,7 +505,8 @@ interface PayloadBuilder {
     /**
      * What card creation needs from the customer row (§8.1: "CUSTOMER_NAME and CUSTOMER_SURNAME (customer processor).
      * For card creation also e-mail, birth date and the 10-digit client code"). TITLE_CODE is not here: §8.2 lists
-     * title code 03 among the cards side's defaults. Any of these missing -> the card request is HELD (§9.2).
+     * title code 03 among the cards side's defaults. Any of these missing -> the card request was HELD (§9.2); that check
+     * is commented out in CardRequest (4 Dec) and HELD is off for card requests (D29), so the row is PENDING with an issue.
      */
     List<String> CARD_CREATION_NEEDS = List.of("CUSTOMER_NAME", "CUSTOMER_SURNAME", "CUST_EMAIL", "BIRTH_DATE", "JCC_CLIENT_CODE");
 
