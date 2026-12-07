@@ -112,6 +112,123 @@ Child table - one row per `suppCardNumberList/suppCardNumber`. Key: (RAW_ID, EVT
 | SUPP_CARD_NUMBER_IDX | INTEGER | `./@index` |  |
 | SUPP_CARD_NUMBER | NUMBER | `.` |  |
 
+## JCCCardAccounting
+
+Namespace: `http://www.temenos.com/T24/event/CYJCCCardIF/JCCCardAccounting`  
+Batch wrapper element: `BatchJCCCardAccounting`
+
+### EV_JCCCARDACCOUNTING
+
+Main table - one row per event. Key: (RAW_ID, EVT_SEQ).
+
+| Column | Type | XML source (relative to row element) | T24 field |
+|---|---|---|---|
+| EC_APPLICATION | STRING | `eventCommon/application` |  |
+| EC_COMPANY_ID | STRING | `eventCommon/companyId` |  |
+| EC_OPERATOR | STRING | `eventCommon/operator` |  |
+| EC_TODAY | DATE | `eventCommon/today` |  |
+| EC_TRANSACTION_STAGE | STRING | `eventCommon/transactionStage` |  |
+| EC_EVENT_ID | STRING | `eventCommon/eventId` |  |
+| EC_CREATION_TIME | DATETIME | `eventCommon/creationTime` |  |
+
+### EV_JCCCARDACCOUNTING_CUSTOM_COMMON
+
+Child table - one row per `eventCommon/customCommon`. Key: (RAW_ID, EVT_SEQ, SEQ).
+
+| Column | Type | XML source (relative to row element) | T24 field |
+|---|---|---|---|
+| CUSTOM_COMMON_NAME | STRING | `./@name` |  |
+| EC_CUSTOM_COMMON | STRING | `.` |  |
+
+### EV_JCCCARDACCOUNTING_ENTRYBALANCE
+
+Child table - one row per `entrybalance`. Key: (RAW_ID, EVT_SEQ, SEQ).
+
+| Column | Type | XML source (relative to row element) | T24 field |
+|---|---|---|---|
+| PROCESSING_TIME | STRING | `processingTime` |  |
+| SEQUENCE_NUMBER | STRING | `sequenceNumber` |  |
+| GROUP_IDENTIFIER | STRING | `groupIdentifier` |  |
+
+### EV_JCCCARDACCOUNTING_ENTRY_DETAILS
+
+Child table - one row per `entrybalance/entryDetails`. Key: (RAW_ID, EVT_SEQ, SEQ).
+
+| Column | Type | XML source (relative to row element) | T24 field |
+|---|---|---|---|
+| ENTRYBALANCE_POS | INTEGER | position of `..` among its siblings | Position (1..n) of the enclosing entrybalance element |
+| ENTRY_ID | STRING | `entryId` |  |
+| ENTRY_TYPE | STRING | `entryType` |  |
+| ACCOUNTING_DATE | STRING | `accountingDate` |  |
+| DEAL_NUMBER | STRING | `dealNumber` |  |
+| ACCOUNT_ID | STRING | `accountId` |  |
+| COMPANY_ID | STRING | `companyId` |  |
+| PARTY_ID | STRING | `partyId` |  |
+| OFFICER_ID | STRING | `officerId` |  |
+| TRANSACTION_ID | STRING | `transactionId` |  |
+| AMOUNT_LCY | STRING | `amountLcy` |  |
+| THEIR_REFERENCE | STRING | `theirReference` |  |
+| NARRATIVE | STRING | `narrative` |  |
+| MATURITY_DATE | STRING | `maturityDate` |  |
+| PL_CATEGORY | STRING | `plCategory` |  |
+| PRODUCT_CATEGORY | STRING | `productCategory` |  |
+| VALUE_DATE | STRING | `valueDate` |  |
+| CURRENCY | STRING | `currency` |  |
+| AMOUNT_FCY | STRING | `amountFcy` |  |
+| EXCHANGE_RATE | STRING | `exchangeRate` |  |
+| OUR_REFERENCE | STRING | `ourReference` |  |
+| REVERSAL_MARKER | STRING | `reversalMarker` |  |
+| EXPOSURE_DATE | STRING | `exposureDate` |  |
+| DEPARTMENT_CODE | STRING | `departmentCode` |  |
+| TRANS_REFERENCE | STRING | `transReference` |  |
+| SYSTEM_ID | STRING | `systemId` |  |
+| BOOKING_DATE | STRING | `bookingDate` |  |
+| ORIG_LOCAL_EQUIV | STRING | `origLocalEquiv` |  |
+| ORIGINAL_AMOUNT | STRING | `originalAmount` |  |
+| ORIGINAL_CCY | STRING | `originalCcy` |  |
+| ORIGINAL_ACCT | STRING | `originalAcct` |  |
+| ORIGINAL_EXCH_RATE | STRING | `originalExchRate` |  |
+| ORIGINAL_AMOUNT_LCY | STRING | `originalAmountLcy` |  |
+| TRADE_DATE | STRING | `tradeDate` |  |
+| PROCESSING_DATE | STRING | `processingDate` |  |
+| RECORD_STATUS | STRING | `recordStatus` |  |
+| POSITION_TYPE | STRING | `positionType` |  |
+| CURRENCY_MARKET | STRING | `currencyMarket` |  |
+| CLOSE_OUT_FLAG | STRING | `closeOutFlag` |  |
+| AA_ITEM_REF | STRING | `aaItemRef` |  |
+| CRF_TYPE | STRING | `crfType` |  |
+| CONSOL_KEY | STRING | `consolKey` |  |
+| CONSOL_KEY_TYPE | STRING | `consolKeyType` |  |
+| REPORTING_TYPE | STRING | `reportingType` |  |
+| REPORTING_DATE | STRING | `reportingDate` |  |
+| CURR_NO | STRING | `currNo` |  |
+| INPUTTER | STRING | `inputter` |  |
+| AUTHORISER | STRING | `authoriser` |  |
+| CONTRACT_ID | STRING | `contractId` |  |
+| PRODUCT | STRING | `product` |  |
+| APPLICATION | STRING | `application` |  |
+| INTEREST_RATE | STRING | `interestRate` |  |
+| INTEREST_BASIS | STRING | `interestBasis` |  |
+| INTEREST_SPREAD | STRING | `interestSpread` |  |
+| LIMIT_REF | STRING | `limitRef` |  |
+| CONTRACT_VALUE_DATE | STRING | `contractValueDate` |  |
+| ACCOUNTING_COMPANY | STRING | `accountingCompany` |  |
+| BALANCE_DATE | STRING | `balanceDate` |  |
+| BALANCE_TYPE | STRING | `balanceType` |  |
+| BALANCE | STRING | `balance` |  |
+| BALANCE_LCY | STRING | `balanceLcy` |  |
+| CREDIT_MVMT | STRING | `creditMvmt` |  |
+| CREDIT_MVMT_LCY | STRING | `creditMvmtLcy` |  |
+| DEBIT_MVMT | STRING | `debitMvmt` |  |
+| DEBIT_MVMT_LCY | STRING | `debitMvmtLcy` |  |
+| ACCOUNT_BALANCE_TYPE | STRING | `accountBalanceType` |  |
+| ORIG_MAT_DATE | STRING | `origMatDate` |  |
+| AVAILABLE_DATE | STRING | `availableDate` |  |
+| AVAILABLE_BALANCE | STRING | `availableBalance` |  |
+| ONLINE_CLEARED_BAL | STRING | `onlineClearedBal` |  |
+| DATA_SOURCE | STRING | `dataSource` |  |
+| UNIQUE_PROCESSING_TIME | STRING | `uniqueProcessingTime` |  |
+
 ## JCCCustCardUpdate
 
 Namespace: `http://www.temenos.com/T24/event/CYJCCCardIF/JCCCustCardUpdate`  

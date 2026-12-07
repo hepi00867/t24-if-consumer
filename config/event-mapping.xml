@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<mapping generated="2026-10-20T06:59:38">
+<mapping generated="2026-12-01T15:29:31">
   <event name="JCCCRCardChange" namespace="http://www.temenos.com/T24/event/CYJCCCardIF/JCCCRCardChange" batchRoot="BatchJCCCRCardChange">
     <table name="EV_JCCCRCARDCHANGE" main="true" rowPath="">
       <col name="EC_APPLICATION" source="text" path="eventCommon/application" attr="" type="STRING" length="1000"/>
@@ -77,6 +77,100 @@
     <table name="EV_JCCCRCARDCHANGE_SUPP_CARD_NUMBER" main="false" rowPath="suppCardNumberList/suppCardNumber">
       <col name="SUPP_CARD_NUMBER_IDX" source="attr" path="." attr="index" type="INTEGER" length="0"/>
       <col name="SUPP_CARD_NUMBER" source="text" path="." attr="" type="NUMBER" length="0"/>
+    </table>
+  </event>
+  <event name="JCCCardAccounting" namespace="http://www.temenos.com/T24/event/CYJCCCardIF/JCCCardAccounting" batchRoot="BatchJCCCardAccounting">
+    <table name="EV_JCCCARDACCOUNTING" main="true" rowPath="">
+      <col name="EC_APPLICATION" source="text" path="eventCommon/application" attr="" type="STRING" length="1000"/>
+      <col name="EC_COMPANY_ID" source="text" path="eventCommon/companyId" attr="" type="STRING" length="1000"/>
+      <col name="EC_OPERATOR" source="text" path="eventCommon/operator" attr="" type="STRING" length="1000"/>
+      <col name="EC_TODAY" source="text" path="eventCommon/today" attr="" type="DATE" length="0"/>
+      <col name="EC_TRANSACTION_STAGE" source="text" path="eventCommon/transactionStage" attr="" type="STRING" length="1000"/>
+      <col name="EC_EVENT_ID" source="text" path="eventCommon/eventId" attr="" type="STRING" length="1000"/>
+      <col name="EC_CREATION_TIME" source="text" path="eventCommon/creationTime" attr="" type="DATETIME" length="0"/>
+    </table>
+    <table name="EV_JCCCARDACCOUNTING_CUSTOM_COMMON" main="false" rowPath="eventCommon/customCommon">
+      <col name="CUSTOM_COMMON_NAME" source="attr" path="." attr="name" type="STRING" length="1000"/>
+      <col name="EC_CUSTOM_COMMON" source="text" path="." attr="" type="STRING" length="1000"/>
+    </table>
+    <table name="EV_JCCCARDACCOUNTING_ENTRYBALANCE" main="false" rowPath="entrybalance">
+      <col name="PROCESSING_TIME" source="text" path="processingTime" attr="" type="STRING" length="1000"/>
+      <col name="SEQUENCE_NUMBER" source="text" path="sequenceNumber" attr="" type="STRING" length="1000"/>
+      <col name="GROUP_IDENTIFIER" source="text" path="groupIdentifier" attr="" type="STRING" length="1000"/>
+    </table>
+    <table name="EV_JCCCARDACCOUNTING_ENTRY_DETAILS" main="false" rowPath="entrybalance/entryDetails">
+      <col name="ENTRYBALANCE_POS" source="pos" path=".." attr="" type="INTEGER" length="0"/>
+      <col name="ENTRY_ID" source="text" path="entryId" attr="" type="STRING" length="1000"/>
+      <col name="ENTRY_TYPE" source="text" path="entryType" attr="" type="STRING" length="1000"/>
+      <col name="ACCOUNTING_DATE" source="text" path="accountingDate" attr="" type="STRING" length="1000"/>
+      <col name="DEAL_NUMBER" source="text" path="dealNumber" attr="" type="STRING" length="1000"/>
+      <col name="ACCOUNT_ID" source="text" path="accountId" attr="" type="STRING" length="1000"/>
+      <col name="COMPANY_ID" source="text" path="companyId" attr="" type="STRING" length="1000"/>
+      <col name="PARTY_ID" source="text" path="partyId" attr="" type="STRING" length="1000"/>
+      <col name="OFFICER_ID" source="text" path="officerId" attr="" type="STRING" length="1000"/>
+      <col name="TRANSACTION_ID" source="text" path="transactionId" attr="" type="STRING" length="1000"/>
+      <col name="AMOUNT_LCY" source="text" path="amountLcy" attr="" type="STRING" length="1000"/>
+      <col name="THEIR_REFERENCE" source="text" path="theirReference" attr="" type="STRING" length="1000"/>
+      <col name="NARRATIVE" source="text" path="narrative" attr="" type="STRING" length="1000"/>
+      <col name="MATURITY_DATE" source="text" path="maturityDate" attr="" type="STRING" length="1000"/>
+      <col name="PL_CATEGORY" source="text" path="plCategory" attr="" type="STRING" length="1000"/>
+      <col name="PRODUCT_CATEGORY" source="text" path="productCategory" attr="" type="STRING" length="1000"/>
+      <col name="VALUE_DATE" source="text" path="valueDate" attr="" type="STRING" length="1000"/>
+      <col name="CURRENCY" source="text" path="currency" attr="" type="STRING" length="1000"/>
+      <col name="AMOUNT_FCY" source="text" path="amountFcy" attr="" type="STRING" length="1000"/>
+      <col name="EXCHANGE_RATE" source="text" path="exchangeRate" attr="" type="STRING" length="1000"/>
+      <col name="OUR_REFERENCE" source="text" path="ourReference" attr="" type="STRING" length="1000"/>
+      <col name="REVERSAL_MARKER" source="text" path="reversalMarker" attr="" type="STRING" length="1000"/>
+      <col name="EXPOSURE_DATE" source="text" path="exposureDate" attr="" type="STRING" length="1000"/>
+      <col name="DEPARTMENT_CODE" source="text" path="departmentCode" attr="" type="STRING" length="1000"/>
+      <col name="TRANS_REFERENCE" source="text" path="transReference" attr="" type="STRING" length="1000"/>
+      <col name="SYSTEM_ID" source="text" path="systemId" attr="" type="STRING" length="1000"/>
+      <col name="BOOKING_DATE" source="text" path="bookingDate" attr="" type="STRING" length="1000"/>
+      <col name="ORIG_LOCAL_EQUIV" source="text" path="origLocalEquiv" attr="" type="STRING" length="1000"/>
+      <col name="ORIGINAL_AMOUNT" source="text" path="originalAmount" attr="" type="STRING" length="1000"/>
+      <col name="ORIGINAL_CCY" source="text" path="originalCcy" attr="" type="STRING" length="1000"/>
+      <col name="ORIGINAL_ACCT" source="text" path="originalAcct" attr="" type="STRING" length="1000"/>
+      <col name="ORIGINAL_EXCH_RATE" source="text" path="originalExchRate" attr="" type="STRING" length="1000"/>
+      <col name="ORIGINAL_AMOUNT_LCY" source="text" path="originalAmountLcy" attr="" type="STRING" length="1000"/>
+      <col name="TRADE_DATE" source="text" path="tradeDate" attr="" type="STRING" length="1000"/>
+      <col name="PROCESSING_DATE" source="text" path="processingDate" attr="" type="STRING" length="1000"/>
+      <col name="RECORD_STATUS" source="text" path="recordStatus" attr="" type="STRING" length="1000"/>
+      <col name="POSITION_TYPE" source="text" path="positionType" attr="" type="STRING" length="1000"/>
+      <col name="CURRENCY_MARKET" source="text" path="currencyMarket" attr="" type="STRING" length="1000"/>
+      <col name="CLOSE_OUT_FLAG" source="text" path="closeOutFlag" attr="" type="STRING" length="1000"/>
+      <col name="AA_ITEM_REF" source="text" path="aaItemRef" attr="" type="STRING" length="1000"/>
+      <col name="CRF_TYPE" source="text" path="crfType" attr="" type="STRING" length="1000"/>
+      <col name="CONSOL_KEY" source="text" path="consolKey" attr="" type="STRING" length="1000"/>
+      <col name="CONSOL_KEY_TYPE" source="text" path="consolKeyType" attr="" type="STRING" length="1000"/>
+      <col name="REPORTING_TYPE" source="text" path="reportingType" attr="" type="STRING" length="1000"/>
+      <col name="REPORTING_DATE" source="text" path="reportingDate" attr="" type="STRING" length="1000"/>
+      <col name="CURR_NO" source="text" path="currNo" attr="" type="STRING" length="1000"/>
+      <col name="INPUTTER" source="text" path="inputter" attr="" type="STRING" length="1000"/>
+      <col name="AUTHORISER" source="text" path="authoriser" attr="" type="STRING" length="1000"/>
+      <col name="CONTRACT_ID" source="text" path="contractId" attr="" type="STRING" length="1000"/>
+      <col name="PRODUCT" source="text" path="product" attr="" type="STRING" length="1000"/>
+      <col name="APPLICATION" source="text" path="application" attr="" type="STRING" length="1000"/>
+      <col name="INTEREST_RATE" source="text" path="interestRate" attr="" type="STRING" length="1000"/>
+      <col name="INTEREST_BASIS" source="text" path="interestBasis" attr="" type="STRING" length="1000"/>
+      <col name="INTEREST_SPREAD" source="text" path="interestSpread" attr="" type="STRING" length="1000"/>
+      <col name="LIMIT_REF" source="text" path="limitRef" attr="" type="STRING" length="1000"/>
+      <col name="CONTRACT_VALUE_DATE" source="text" path="contractValueDate" attr="" type="STRING" length="1000"/>
+      <col name="ACCOUNTING_COMPANY" source="text" path="accountingCompany" attr="" type="STRING" length="1000"/>
+      <col name="BALANCE_DATE" source="text" path="balanceDate" attr="" type="STRING" length="1000"/>
+      <col name="BALANCE_TYPE" source="text" path="balanceType" attr="" type="STRING" length="1000"/>
+      <col name="BALANCE" source="text" path="balance" attr="" type="STRING" length="1000"/>
+      <col name="BALANCE_LCY" source="text" path="balanceLcy" attr="" type="STRING" length="1000"/>
+      <col name="CREDIT_MVMT" source="text" path="creditMvmt" attr="" type="STRING" length="1000"/>
+      <col name="CREDIT_MVMT_LCY" source="text" path="creditMvmtLcy" attr="" type="STRING" length="1000"/>
+      <col name="DEBIT_MVMT" source="text" path="debitMvmt" attr="" type="STRING" length="1000"/>
+      <col name="DEBIT_MVMT_LCY" source="text" path="debitMvmtLcy" attr="" type="STRING" length="1000"/>
+      <col name="ACCOUNT_BALANCE_TYPE" source="text" path="accountBalanceType" attr="" type="STRING" length="1000"/>
+      <col name="ORIG_MAT_DATE" source="text" path="origMatDate" attr="" type="STRING" length="1000"/>
+      <col name="AVAILABLE_DATE" source="text" path="availableDate" attr="" type="STRING" length="1000"/>
+      <col name="AVAILABLE_BALANCE" source="text" path="availableBalance" attr="" type="STRING" length="1000"/>
+      <col name="ONLINE_CLEARED_BAL" source="text" path="onlineClearedBal" attr="" type="STRING" length="1000"/>
+      <col name="DATA_SOURCE" source="text" path="dataSource" attr="" type="STRING" length="1000"/>
+      <col name="UNIQUE_PROCESSING_TIME" source="text" path="uniqueProcessingTime" attr="" type="STRING" length="1000"/>
     </table>
   </event>
   <event name="JCCCustCardUpdate" namespace="http://www.temenos.com/T24/event/CYJCCCardIF/JCCCustCardUpdate" batchRoot="BatchJCCCustCardUpdate">

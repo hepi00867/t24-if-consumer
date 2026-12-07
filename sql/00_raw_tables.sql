@@ -29,7 +29,7 @@ CREATE TABLE T24_EVENT_RAW (
   RECEIVED_AT   TIMESTAMP(3)   DEFAULT SYSTIMESTAMP NOT NULL,
   MQ_FORMAT     VARCHAR2(8),                                -- MQMD.Format (MQSTR, MQHRF2 = JMS/RFH2 header present ...)
   MQ_CCSID      NUMBER(10),
-  CHARSET_USED  VARCHAR2(40),                               -- charset the consumer actually used to decode the bytes
+  CHARSET_USED  VARCHAR2(200),                              -- charset the consumer actually used to decode the bytes, and why (handover 5)
   BACKOUT_COUNT NUMBER(5),
   PAYLOAD_BYTES NUMBER(10),
   EVENT_TYPE    VARCHAR2(100),                              -- root element of the XML (e.g. JCCFTCardUpdate / BatchJCCFTCardUpdate)
@@ -48,6 +48,12 @@ CREATE TABLE T24_EVENT_RAW (
 
 -- Processor polling: "give me the oldest NEW rows" / "which rows do I own" / "who is stuck"
 CREATE INDEX IX_T24_EVENT_RAW_STATUS ON T24_EVENT_RAW (STATUS, RAW_ID);
+
+-- CHARSET_USED was VARCHAR2(40) in older copies of this script: too short for a Greek message, whose value
+-- "ISO-8859-7 (MQ CCSID 813; declared UTF-8 does not fit the bytes)" has 64 characters (ORA-12899, seen on mqr22 on
+-- 21 Oct 2026; FunctionalTest repeats it). The handover (section 5) gives VARCHAR2(200). For a table created with 40:
+--   SELECT DATA_LENGTH FROM USER_TAB_COLUMNS WHERE TABLE_NAME = 'T24_EVENT_RAW' AND COLUMN_NAME = 'CHARSET_USED';
+--   ALTER TABLE T24_EVENT_RAW MODIFY (CHARSET_USED VARCHAR2(200));
 
 COMMENT ON TABLE  T24_EVENT_RAW IS 'Every message received from the T24 IF MQ queue(s), stored unchanged before any parsing.';
 COMMENT ON COLUMN T24_EVENT_RAW.MSG_ID IS 'MQ message id; with QMGR+QUEUE_NAME it makes redelivered messages idempotent.';
