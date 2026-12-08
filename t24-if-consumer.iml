@@ -7,7 +7,7 @@
     </content>
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
-    <orderEntry type="library" name="com.ibm.mq" level="project" />
     <orderEntry type="library" name="org.json" level="project" />
+    <orderEntry type="library" name="com.ibm.mq" level="project" />
   </component>
 </module>

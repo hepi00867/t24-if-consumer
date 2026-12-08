@@ -23,7 +23,7 @@ import java.util.TreeMap;
  * Driven by table T24_ROUTING (sql/30_routing_outbox.sql), one row per (queue, event type, job):
  *   - only ENABLED='Y' routes are used; the table is re-read every routing.refresh.seconds (no restart needed)
  *   - PARKED (not in the handover, docs/routing/decisions.md): ACTIVE_FROM, events received before it were not routed
- *   - FILTER_SQL: optional predicate on the event's main EV_ table row, e.g.  ACTION = 1
+ *   - FILTER_SQL: optional predicate on the event's main EV_ table row, e.g.  ACTION IN (1, 2, 3)
  *   - an event with no enabled route stays in the typed tables only; that is counted and logged
  * A route whose FILTER_SQL is invalid fails the messages it matches (raw row ERROR), so nothing is dropped silently:
  * fix the route, then reprocess (sql/20_monitoring.sql query 6). A route with an unknown EVENT_TYPE matches nothing;

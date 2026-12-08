@@ -266,7 +266,7 @@ interface PayloadBuilder {
     }
 
     /**
-     * CARD_REQUEST: EV_JCCDBCARDREQUEST (route filter ACTION = 1) -> CARDPAY.T24_CARD_DETAILS, new card (§8.2, §9.2),
+     * CARD_REQUEST: EV_JCCDBCARDREQUEST (route filter ACTION IN (1, 2, 3), D30) -> CARDPAY.T24_CARD_DETAILS (§8.2, §9.2),
      * plus the customer row with PROCESSOR_FLAG 2 inside the same payload (§9.3, §10 suggestion; decision A14).
      */
     final class CardRequest implements PayloadBuilder {
@@ -284,6 +284,7 @@ interface PayloadBuilder {
             card.put("ACCOUNT_NUMBER", e.text("PRIMARY_ACCOUNT"));
             card.put("CURRENCY", e.text("PRIMARY_CURRENCY"));
             for (String col : List.of("PRODUCT_CODE", "DAO", "BASE_SUPPLEMENTARY", "BASE_CARD_NUMBER")) card.put(col, e.text(col));
+            card.put("BASE_SUPPLEMENTARY", baseSupplementary(e.text("ACTION"), card.get("BASE_SUPPLEMENTARY"), issues, notes));   // D30
             card.put("CARD_DAILY_LIMIT", decimal(e.get("CARD_DAILY_LIMIT"), "CARD_DAILY_LIMIT", issues));   // text -> NUMBER(18,2)
             for (String col : List.of("CUSTOMER_EMBOSSING_NAME", "SUPP_CUSTOMER_ID", "SUPP_LEGAL_ID")) card.put(col, e.text(col));
             // proposed new T24_CARD_DETAILS columns (§8.2 "Fields the request event carries that the table cannot store")
@@ -339,6 +340,28 @@ interface PayloadBuilder {
             if (!held.isEmpty()) p.status(Router.PENDING, "PENDING (HELD off, D29): " + String.join("; ", held) + " (handover 9.2)");
             // D6 (open): nothing releases a HELD row automatically yet. By hand: V45 (delete it, then route-dryrun save).
             return p;
+        }
+
+        /**
+         * D30 (8 Dec 2026, T24 team): ACTION on MB2.H.DBCARD.REQUEST is 1 = New Base Card, 2 = New Supplementary Card,
+         * 3 = Add/Amend/Delete Account(s). BASE.SUPPLEMENTARY is "1" (Base) for ACTION 1 or 3 and "2" (Supplementary)
+         * for ACTION 2. T24 sends the value; when it is empty, the default is filled in here (noted). A value that
+         * disagrees with ACTION is kept as T24 sent it and reported as a data issue. Package-private: tests.
+         */
+        static String baseSupplementary(String action, String sent, List<String> issues, List<String> notes) {
+            String expected = "1".equals(action) || "3".equals(action) ? "1" : "2".equals(action) ? "2" : null;
+            if (expected == null) {
+                issues.add("ACTION " + (action == null ? "missing" : "'" + action + "'")
+                        + " is not 1, 2 or 3 (D30): BASE_SUPPLEMENTARY not checked");
+                return sent;
+            }
+            if (sent == null) {
+                notes.add("BASE_SUPPLEMENTARY empty: defaulted to " + expected + " for ACTION " + action + " (D30)");
+                return expected;
+            }
+            if (!expected.equals(sent))
+                issues.add("BASE_SUPPLEMENTARY '" + sent + "' does not match ACTION " + action + " (expected " + expected + ", D30)");
+            return sent;
         }
     }
 
